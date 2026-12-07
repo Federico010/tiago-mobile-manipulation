@@ -1,0 +1,620 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0a0148d..beb025e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -34,9 +34,17 @@ install(PROGRAMS
+   src/perception_module/cv_utils.py
+   src/perception_module/utils.py
+   src/perception_module/object_manager.py
++  src/perception_module/object_info.py
+   DESTINATION lib/${PROJECT_NAME}
+ )
+ 
++# Install ONNX models into the utils directory where perception.py expects them
++install(FILES
++  src/perception_module/utils/l2_encoder.onnx
++  src/perception_module/utils/l2_decoder.onnx
++  DESTINATION lib/${PROJECT_NAME}/utils
++)
++
+ # Install data files (text prompts)
+ install(FILES
+   src/perception_module/object_identification_prompt.txt
+@@ -44,7 +52,6 @@ install(FILES
+   DESTINATION lib/${PROJECT_NAME}
+ )
+ 
+-
+ # Install launch files
+ install(DIRECTORY launch/
+   DESTINATION share/${PROJECT_NAME}/launch
+diff --git a/src/perception_module/__init__.py b/src/perception_module/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/perception_module/cv_utils.py b/src/perception_module/cv_utils.py
+index 33190e4..56d8031 100644
+--- a/src/perception_module/cv_utils.py
++++ b/src/perception_module/cv_utils.py
+@@ -22,10 +22,10 @@ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
+ 
+ file_path = os.path.abspath(__file__)
+ 
+-with open(os.path.join(os.path.dirname(file_path), "api.txt"), "r") as f:
+-    api_key = f.read().strip()
+-
+-client = OpenAI(api_key=api_key)
++client = OpenAI(
++    base_url="http://localhost:11434/v1",
++    api_key="ollama",  # Ollama richiede una stringa qualsiasi come chiave, non importa cosa scrivi
++)
+ 
+ def _get_R_and_T(trans):
+     Tx_base = trans.transform.translation.x
+@@ -207,10 +207,20 @@ def mask_list_to_pointcloud2(masks, depth_image, camera_info, node, labels=None,
+                 filtered_count += 1
+                 continue
+ 
+-            X = (x - cx) * z / fx
+-            Y = (y - cy) * z / fy
+-            # Store temporary placeholder for RGB (will be updated with unique_obj_id color)
+-            points.append((float(X), float(Y), float(z), 0.0, int(obj_idx)))
++            x_optical = (x - cx) * z / fx
++            y_optical = (y - cy) * z / fy
++            # Optical frame -> head_front_camera_color_frame:
++            # X forward, Y left, Z up.
++            x_color = z
++            y_color = -x_optical
++            z_color = -y_optical
++            points.append((
++                float(x_color),
++                float(y_color),
++                float(z_color),
++                0.0,
++                int(obj_idx),
++            ))
+ 
+         if filtered_count > 0:
+             node.get_logger().info(f"Obj {obj_idx}: pre-filtered {filtered_count} points with anomalous depth") 
+@@ -440,14 +450,17 @@ def publish_individual_pointclouds_by_id(masks, depth_image, camera_info, node,
+                 filtered_count += 1
+                 continue
+ 
+-            X = (x - cx) * z / fx
+-            Y = (y - cy) * z / fy
++            x_optical = (x - cx) * z / fx
++            y_optical = (y - cy) * z / fy
++            x_color = z
++            y_color = -x_optical
++            z_color = -y_optical
+ 
+             # If frame_id is different from the camera frame, transform the point
+             if frame_id != camera_frame:
+                 try:
+                     X_tf, Y_tf, Z_tf = _transform_point_xyz(
+-                        (float(X), float(Y), float(z)),
++                        (float(x_color), float(y_color), float(z_color)),
+                         source_frame=camera_frame,
+                         target_frame=frame_id,
+                         node=node
+@@ -457,7 +470,7 @@ def publish_individual_pointclouds_by_id(masks, depth_image, camera_info, node,
+                     node.get_logger().warn(f"Trasformazione punto fallita: {e}")
+                     continue
+             else:
+-                points.append((float(X), float(Y), float(z), float(rgb_packed), int(obj_id)))
++                points.append((float(x_color), float(y_color), float(z_color), float(rgb_packed), int(obj_id)))
+ 
+         if filtered_count > 0:
+             node.get_logger().info(f"Obj {obj_id}: pre-filtered {filtered_count} points with anomalous depth")  # ROS2_MIGRATION
+@@ -697,9 +710,12 @@ def mask_list_to_centroid_and_bbox(mask_list, labels, depth_image, camera_info,
+             if z < depth_min or z > depth_max:
+                 continue  # Anomalous depth, skip
+ 
+-            X = (x - cx) * z / fx
+-            Y = (y - cy) * z / fy
+-            points_3d.append([X, Y, z])
++            x_optical = (x - cx) * z / fx
++            y_optical = (y - cy) * z / fy
++            x_color = z
++            y_color = -x_optical
++            z_color = -y_optical
++            points_3d.append([x_color, y_color, z_color])
+ 
+         if len(points_3d) == 0:
+             node.file_logger.warning(f"Mask {mask_idx}: discarded - all points filtered out by MAD pre-filter. Initial valid depth points: {len(depth_values)}, median={median_depth:.3f}m, MAD={mad:.3f}m, range=[{depth_min:.3f}, {depth_max:.3f}]")
+@@ -736,79 +752,94 @@ def mask_list_to_centroid_and_bbox(mask_list, labels, depth_image, camera_info,
+             continue
+ 
+         # Depth statistics of the points
+-        depths = points_3d[:, 2]  # Z is the depth
++        depths = points_3d[:, 0]  # X is forward depth in the color frame
+         node.file_logger.info(f"  Depth stats: min={depths.min():.3f}m, max={depths.max():.3f}m, mean={depths.mean():.3f}m, std={depths.std():.3f}m")
+ 
+         # ============================================
+         # CALCULATE CENTROID AND BBOX ON CLEAN POINTS
+         # ============================================
+         camera_frame = camera_info.header.frame_id
+-        centroid = np.mean(points_3d, axis=0)
+-        centroids_3d.append(tuple(centroid))
+-
+-        # Transform centroids in map frame and publish marker
+-        if centroid_marker_pub is not None:
+-            centroid_in_map = _transform_point_xyz(tuple(centroid), camera_frame, "map", node=node)
+-            points = [(centroid_in_map[0], centroid_in_map[1], centroid_in_map[2])]
+-            # Pass only the current object's label, not the entire labels array
+-            current_label = [labels[mask_idx]] if labels and mask_idx < len(labels) else [f"obj_{mask_idx}"]
+-            points_list_to_rviz_3d(points, node, centroid_marker_pub=centroid_marker_pub, labels=current_label, frame_id="map", marker_scale=0.05)
+-
+-        x_min, x_max = points_3d[:, 0].min(), points_3d[:, 0].max()
+-        y_min, y_max = points_3d[:, 1].min(), points_3d[:, 1].max()
+-        z_min, z_max = points_3d[:, 2].min(), points_3d[:, 2].max()
+-
+-
+-        # Log dimension of bbox in camera frame
+-        bbox_size = (x_max - x_min, y_max - y_min, z_max - z_min)
+-        node.file_logger.info(f"  BBox camera frame size: X={bbox_size[0]:.3f}, Y={bbox_size[1]:.3f}, Z={bbox_size[2]:.3f}")
+ 
+-        # ============================================
+-        # TRANSFORM TO MAP FRAME AND CREATE MARKER
+-        # ============================================
+-        bbox_points = [
+-            (x_min, y_min, z_min), (x_max, y_min, z_min),
+-            (x_max, y_max, z_min), (x_min, y_max, z_min),
+-            (x_min, y_min, z_max), (x_max, y_min, z_max),
+-            (x_max, y_max, z_max), (x_min, y_max, z_max),
+-        ]
+-
+-        # Transform bbox vertices to map frame for static room coordinates
++        # Transform the actual filtered points first. Transforming only the
++        # corners of a camera-frame AABB inflates the map-frame AABB whenever
++        # the camera is rotated.
+         try:
+-            bbox_points_map = [
+-                _transform_point_xyz(p, camera_frame, "map", node=node)
+-                for p in bbox_points
+-            ]
+-            
+-            # Calculate bbox in MAP coordinates from transformed points
+-            bbox_points_map_array = np.array(bbox_points_map)
+-            bbox_dict = {
+-                "x_min": float(bbox_points_map_array[:, 0].min()),
+-                "x_max": float(bbox_points_map_array[:, 0].max()),
+-                "y_min": float(bbox_points_map_array[:, 1].min()),
+-                "y_max": float(bbox_points_map_array[:, 1].max()),
+-                "z_min": float(bbox_points_map_array[:, 2].min()),
+-                "z_max": float(bbox_points_map_array[:, 2].max())
+-            }
++            transform = getattr(node, "current_transforms", {}).get(
++                (camera_frame, "map")
++            )
++            if transform is not None:
++                rotation, translation = _get_R_and_T(transform)
++                points_map = points_3d @ rotation.T + translation
++            else:
++                points_map = np.asarray(
++                    [
++                        _transform_point_xyz(
++                            tuple(point),
++                            camera_frame,
++                            "map",
++                            node=node,
++                        )
++                        for point in points_3d
++                    ],
++                    dtype=np.float64,
++                )
++        except Exception as exc:
++            node.get_logger().warn(
++                f"Unable to transform points for mask {mask_idx}: {exc}"
++            )
++            centroids_3d.append(None)
++            bboxes_3d.append(None)
++            continue
+ 
+-            # Log dimension of bbox in MAP frame
+-            map_bbox_size = (bbox_dict["x_max"] - bbox_dict["x_min"],
+-                           bbox_dict["y_max"] - bbox_dict["y_min"],
+-                           bbox_dict["z_max"] - bbox_dict["z_min"])
+-            node.file_logger.info(f"  BBox MAP frame size: X={map_bbox_size[0]:.3f}, Y={map_bbox_size[1]:.3f}, Z={map_bbox_size[2]:.3f}")
++        centroid_in_map = np.mean(points_map, axis=0)
++        centroids_3d.append(tuple(centroid_in_map))
+ 
+-            bboxes_3d.append(bbox_dict)
+-            
+-        except Exception as e:
+-            node.get_logger().warn(f"Impossible to transform bbox to map frame for mask {mask_idx}: {e}. Using camera coordinates.")
+-            # Fallback: use camera coordinates
+-            bbox_dict = {
+-                "x_min": float(x_min), "x_max": float(x_max),
+-                "y_min": float(y_min), "y_max": float(y_max),
+-                "z_min": float(z_min), "z_max": float(z_max)
+-            }
+-            bboxes_3d.append(bbox_dict)
+-            continue
++        if centroid_marker_pub is not None:
++            current_label = (
++                [labels[mask_idx]]
++                if labels and mask_idx < len(labels)
++                else [f"obj_{mask_idx}"]
++            )
++            points_list_to_rviz_3d(
++                [tuple(centroid_in_map)],
++                node,
++                centroid_marker_pub=centroid_marker_pub,
++                labels=current_label,
++                frame_id="map",
++                marker_scale=0.05,
++            )
++
++        map_min = np.min(points_map, axis=0)
++        map_max = np.max(points_map, axis=0)
++
++        bbox_dict = {
++            "x_min": float(map_min[0]),
++            "x_max": float(map_max[0]),
++            "y_min": float(map_min[1]),
++            "y_max": float(map_max[1]),
++            "z_min": float(map_min[2]),
++            "z_max": float(map_max[2]),
++        }
++        bboxes_3d.append(bbox_dict)
++
++        map_bbox_size = map_max - map_min
++        node.file_logger.info(
++            "  BBox MAP frame size: "
++            f"X={map_bbox_size[0]:.3f}, "
++            f"Y={map_bbox_size[1]:.3f}, "
++            f"Z={map_bbox_size[2]:.3f}"
++        )
++
++        bbox_points_map = [
++            (map_min[0], map_min[1], map_min[2]),
++            (map_max[0], map_min[1], map_min[2]),
++            (map_max[0], map_max[1], map_min[2]),
++            (map_min[0], map_max[1], map_min[2]),
++            (map_min[0], map_min[1], map_max[2]),
++            (map_max[0], map_min[1], map_max[2]),
++            (map_max[0], map_max[1], map_max[2]),
++            (map_min[0], map_max[1], map_max[2]),
++        ]
+ 
+         # Use color based on global counter for consistency
+         bbox_color = get_distinct_color(node._bbox_marker_id_counter)
+@@ -1118,7 +1149,7 @@ def publish_uncertain_bboxes(node, uncertain_objects, uncertain_bbox_pub):
+ 
+ def vlm_call(prompt, encoded_image):
+     agent = client.chat.completions.create(
+-        model="gpt-5-mini-2025-08-07",
++        model="qwen2.5vl:7b",
+         messages=[
+             {
+                 "role": "user",
+diff --git a/src/perception_module/efficientvit/inference.py b/src/perception_module/efficientvit/inference.py
+index c2a22be..6ef5c4f 100644
+--- a/src/perception_module/efficientvit/inference.py
++++ b/src/perception_module/efficientvit/inference.py
+@@ -103,28 +103,47 @@ class SamDecoder:
+     ):
+         input_size = self.get_preprocess_shape(*origin_image_size, long_side_length=self.target_size)
+ 
+-        if point_coords is None and point_labels is None and boxes is None:
++        if point_coords is None and boxes is None:
+             raise ValueError("Unable to segment, please input at least one box or point.")
+ 
+-        if img_embeddings.shape != (1, 256, 64, 64):
+-            raise ValueError("Got wrong embedding shape!")
+-
++        # 1. Gestione flussi pulita (if / elif) invece dei vecchi 'else: raise' broken
+         if point_coords is not None:
+             point_coords = self.apply_coords(point_coords, origin_image_size, input_size).astype(np.float32)
+-
+-        if boxes is not None:
++            point_coords = np.expand_dims(point_coords, axis=0)
++            point_labels = np.expand_dims(np.array(point_labels, dtype=np.float32), axis=0)
++            
++        elif boxes is not None:
+             boxes = self.apply_boxes(boxes, origin_image_size, input_size).astype(np.float32)
+-            box_label = np.array([[2, 3] for _ in range(boxes.shape[0])], dtype=np.float32).reshape((-1, 2))
+-            point_coords = boxes
+-            point_labels = box_label
+-
+-        input_dict = {"image_embeddings": img_embeddings, "point_coords": point_coords, "point_labels": point_labels}
+-        low_res_masks, iou_predictions = self.session.run(None, input_dict)
+-
++            # Converte i box (N, 4) nei punti d'angolo (1, 2N, 2) richiesti da SAM
++            point_coords = boxes.reshape(1, -1, 2)
++            point_labels = np.array([[2, 3] for _ in range(boxes.shape[0])], dtype=np.float32).reshape(1, -1)
++
++        # 2. Input_dict compatto con i 3 parametri placeholder pretesi da ONNX
++        input_dict = {
++            "image_embeddings": img_embeddings, 
++            "point_coords": point_coords, 
++            "point_labels": point_labels,
++            # add required placeholders
++            "mask_input": np.zeros((1, 1, 256, 256), dtype=np.float32),
++            "has_mask_input": np.array([0.0], dtype=np.float32),
++            "orig_im_size": np.array(origin_image_size, dtype=np.float32)
++        }
++
++        # Keep compatibility with decoder exports that expose only a subset
++        # of the standard SAM inputs.
++        accepted_inputs = {item.name for item in self.session.get_inputs()}
++        input_dict = {
++            name: value
++            for name, value in input_dict.items()
++            if name in accepted_inputs
++        }
++        onnx_outputs = self.session.run(None, input_dict)
++        low_res_masks, iou_predictions = onnx_outputs[0], onnx_outputs[1]
++        
+         masks = mask_postprocessing(low_res_masks, origin_image_size)
+-
+         if not return_logits:
+             masks = masks > self.mask_threshold
++            
+         return masks, iou_predictions, low_res_masks
+ 
+     def apply_coords(self, coords, original_size, new_size):
+diff --git a/src/perception_module/models.py b/src/perception_module/models.py
+index 18d8944..414da85 100644
+--- a/src/perception_module/models.py
++++ b/src/perception_module/models.py
+@@ -126,7 +126,7 @@ class DINO():
+         results = self.processor.post_process_grounded_object_detection(
+             outputs,
+             input_ids=inputs["input_ids"],
+-            box_threshold=box_threshold,
++            threshold=box_threshold,
+             text_threshold=text_threshold,
+             target_sizes=[image_rgb.size[::-1]] 
+         )[0]
+@@ -152,8 +152,9 @@ class VitSam():
+ 
+     def __init__(self, encoder_model, decoder_model):
+         # Select device and pass it to the ONNX-based encoder/decoder so they
+-        # use the CUDAExecutionProvider when available.
+-        self.device = "cpu" if torch.cuda.is_available() else "cpu"
++        
++        # use the CUDAExecutionProvider when available. fix cpu replace with cuda
++        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+         print("VitSam device:", self.device)
+ 
+         self.decoder = SamDecoder(decoder_model, device=self.device)
+@@ -165,16 +166,40 @@ class VitSam():
+         origin_image_size = raw_img.shape[:2]
+         img = self._preprocess(raw_img, img_size=512)
+         img_embeddings = self.encoder(img)
+-        boxes = np.array(bboxes, dtype=np.float32)
+-        masks, _, _ = self.decoder.run(
++        
++        if len(img_embeddings.shape) == 3:
++            img_embeddings = np.expand_dims(img_embeddings, axis=0)
++        
++        boxes = np.asarray(bboxes, dtype=np.float32).reshape(-1, 4)
++        masks, iou_predictions, _ = self.decoder.run(
+             img_embeddings=img_embeddings,
+             origin_image_size=origin_image_size,
+             boxes=boxes,
+         )
+ 
+-        return masks, boxes
++        # Normalize decoder output to [B, C, H, W] and keep the
++        # candidate with the highest predicted IoU.
++        masks = np.asarray(masks)
++        if masks.ndim == 2:
++            masks = masks[None, None, :, :]
++        elif masks.ndim == 3:
++            masks = masks[:, None, :, :]
++        if masks.ndim != 4:
++            raise RuntimeError(f"Unexpected SAM mask shape: {masks.shape}")
++
++        if masks.shape[1] > 1:
++            scores = np.asarray(iou_predictions).reshape(masks.shape[0], -1)
++            best = np.argmax(scores[:, :masks.shape[1]], axis=1)
++            masks = np.stack(
++                [masks[i, candidate][None, :, :] for i, candidate in enumerate(best)],
++                axis=0,
++            )
++
++        return masks.astype(bool), boxes
+ 
+     def _preprocess(self, x, img_size=512):
++    
++        
+         pixel_mean = [123.675 / 255, 116.28 / 255, 103.53 / 255]
+         pixel_std = [58.395 / 255, 57.12 / 255, 57.375 / 255]
+ 
+@@ -186,6 +211,9 @@ class VitSam():
+         h, w = x.shape[-2:]
+         th, tw = img_size, img_size
+         assert th >= h and tw >= w
+-        x = F.pad(x, (0, tw - w, 0, th - h), value=0).unsqueeze(0).numpy()
++        
++        
++        # The official L2 encoder expects NCHW: [1, 3, 512, 512].
++        x = F.pad(x, (0, tw - w, 0, th - h), value=0).unsqueeze(0)
+ 
+-        return x
+\ No newline at end of file
++        return x.contiguous().numpy().astype(np.float32)
+\ No newline at end of file
+diff --git a/src/perception_module/object_identification_prompt.txt b/src/perception_module/object_identification_prompt.txt
+index 0de4141..1b249e6 100644
+--- a/src/perception_module/object_identification_prompt.txt
++++ b/src/perception_module/object_identification_prompt.txt
+@@ -1,9 +1,17 @@
+-Provide a list of objects to identify in the scene, separated by commas. Only include objects that are clearly visible and in the foreground. 
+-Do NOT include objects that are in the background or partially visible. If you see a sofa with cushions, write only 'sofa' (do not list cushions separately). 
++Task: Identify the primary foreground objects in the image.
+ 
+-IMPORTANT: Use ONLY ONE WORD per object - use the most common, simple name. NO compound words, NO adjectives, NO descriptions.
+-Examples: 'bottle' NOT 'water bottle', 'chair' NOT 'office chair', 'plant' NOT 'potted plant', 'laptop' NOT 'gaming laptop'.
++Instructions:
++1. Focus exclusively on the main, clearly visible items in the front.
++2. focus only on objects useful in a school environment such as: books, electronic devices, laboratory materials
++3. Focus on simple everyday objects such as water bottles, bottles, backpacks
++4. Output exactly one simple noun per object.
++5. Group connected parts under the main object name (e.g., if you see a sofa with cushions, output 'sofa').
++6. Format the output strictly as a comma-separated list.
++7. For people, use only names from this list: *student*, *professor*
+ 
+-Exclude irrelevant objects such as walls, stickers, or background items. 
+-Example: plant, screwdriver, wrench, hammer, can, bottle, chair, table. 
+-Do not add any other text, only the list of objects.
+\ No newline at end of file
++
++Examples of correct output format:
++bottle, laptop, sofa, plant, table
++
++Output exactly the list of objects and nothing else.
++Objects:
+\ No newline at end of file
+diff --git a/src/perception_module/object_manager.py b/src/perception_module/object_manager.py
+index 0f9a995..617cb97 100755
+--- a/src/perception_module/object_manager.py
++++ b/src/perception_module/object_manager.py
+@@ -37,11 +37,10 @@ file_path = os.path.abspath(__file__)
+ current_dir = os.path.dirname(file_path)
+ PROJECT_ROOT = current_dir.split('/install/')[0] if '/install/' in current_dir else os.path.abspath(os.path.join(current_dir, "../.."))
+ 
+-with open(os.path.join(PROJECT_ROOT, "src", "perception_module", "api.txt"), "r") as f:
+-    api_key = f.read().strip()
+-
+-client = OpenAI(api_key=api_key)
+-
++client = OpenAI(
++    base_url="http://localhost:11434/v1",
++    api_key="ollama",  # Ollama richiede una stringa qualsiasi come chiave, non importa cosa scrivi
++)
+ 
+ world2vec = api.load('word2vec-google-news-300')
+ 
+diff --git a/src/perception_module/perception.py b/src/perception_module/perception.py
+index 24c17a5..ed9503b 100755
+--- a/src/perception_module/perception.py
++++ b/src/perception_module/perception.py
+@@ -88,14 +88,18 @@ def compute_fov_volume_from_depth(depth_image, camera_info, node, depth_threshol
+         ys, xs = np.nonzero(valid_mask)
+         zs = depth_m[valid_mask]
+ 
+-        # Project all valid pixels to 3D in camera frame
+-        Xs = (xs - cx) * zs / fx
+-        Ys = (ys - cy) * zs / fy
++        # Pixel/depth projection is optical (X right, Y down, Z forward),
++        # while CameraInfo uses head_front_camera_color_frame
++        # (X forward, Y left, Z up).
++        x_optical = (xs - cx) * zs / fx
++        y_optical = (ys - cy) * zs / fy
++        Xs = zs
++        Ys = -x_optical
++        Zs = -y_optical
+ 
+-        # Get min/max in camera frame
+         x_min_cam, x_max_cam = float(Xs.min()), float(Xs.max())
+         y_min_cam, y_max_cam = float(Ys.min()), float(Ys.max())
+-        z_min_cam, z_max_cam = float(zs.min()), float(zs.max())
++        z_min_cam, z_max_cam = float(Zs.min()), float(Zs.max())
+ 
+         # Transform the 8 corners of the camera-frame box to map frame
+         camera_frame = camera_info.header.frame_id
+diff --git a/src/perception_module/utils.py b/src/perception_module/utils.py
+index 611f09e..58b38f6 100644
+--- a/src/perception_module/utils.py
++++ b/src/perception_module/utils.py
+@@ -48,8 +48,8 @@ class SyncedCameraData:
+         # Persistent subscriptions
+         self.node.get_logger().info("Subscribing to camera topics...")
+         node.create_subscription(Image, '/head_front_camera/rgb/image_raw', self._rgb_callback, qos_sensor)
+-        node.create_subscription(Image, '/head_front_camera/depth/image_raw', self._depth_callback, qos_sensor)
+-        node.create_subscription(CameraInfo, '/head_front_camera/rgb/camera_info', self._camera_info_callback, qos_sensor)
++        node.create_subscription(Image, '/head_front_camera/depth/image_clean', self._depth_callback, qos_sensor)
++        node.create_subscription(CameraInfo, '/head_front_camera/camera_info', self._camera_info_callback, qos_sensor)
+         self.node.get_logger().info("Subscriptions created!")
+ 
+     def _rgb_callback(self, msg):
+@@ -138,17 +138,31 @@ class SyncedCameraData:
+             self.cached_depth is None or
+             self.cached_camera_info is None or
+             self.cached_transform is None):
++            
++            
++            self.node.get_logger().warn(
++                f"[3DSG][data state] "
++                f"RGB: {self.cached_rgb is not None} | "
++                f"Depth: {self.cached_depth is not None} | "
++                f"CameraInfo: {self.cached_camera_info is not None} | "
++                f"TF (map): {self.cached_transform is not None}",
++                throttle_duration_sec=2.0
++            )
+             return None
+ 
+         try:
+             # Convert images
+             rgb_cv = self.bridge.imgmsg_to_cv2(self.cached_rgb, 'bgr8')
+-            depth_array = self.bridge.imgmsg_to_cv2(self.cached_depth, desired_encoding='passthrough')
+-            depth_array = np.asarray(depth_array).astype(float)
+ 
+-            # Convert to meters if necessary (depth from Asus Xtion is in mm)
+-            if depth_array.max() > 20.0:
+-                depth_array = depth_array / 1000.0
++            depth_array = self.bridge.imgmsg_to_cv2(
++                self.cached_depth,
++                desired_encoding='passthrough'
++            )
++            depth_array = np.asarray(depth_array, dtype=np.float32).copy()
++
++            # Safety check: image_clean should not have inf/nan
++            depth_array[~np.isfinite(depth_array)] = 0.0
++            depth_array[depth_array < 0.0] = 0.0
+ 
+             return {
+                 'rgb': rgb_cv,
+@@ -193,6 +207,7 @@ def statistical_outlier_removal(points_xyz, k=20, std_ratio=2.0):
+     """
+ 
+     if len(points_xyz) < k:
++        
+         return np.ones(len(points_xyz), dtype=bool)
+ 
+     tree = KDTree(points_xyz)
+diff --git a/src/perception_module/utils/.empty b/src/perception_module/utils/.empty
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/perception_module/visual_prompt.txt b/src/perception_module/visual_prompt.txt
+index 2c1e2c6..54db96e 100644
+--- a/src/perception_module/visual_prompt.txt
++++ b/src/perception_module/visual_prompt.txt
+@@ -1,9 +1,11 @@
+-You must produce a deterministic and consistent analysis of the image.
++The scene to be analyzed consists of a school composed of two main spaces: the classroom and the laboratory. 
++The scene features ONLY three types of PEOPLE: [students, teachers]. You must produce a deterministic and consistent analysis of the image focusing on typical objects in the environment such as: [books, computers, laboratory materials, IT equipment] and generic objects such as food, fire extinguishers, baskets.
+ Follow these strict rules:
+ There is exactly one object visible in the image.
+ The object has been detected with the label: {LABEL}
++For the person the only allowed labels (already in other fields) are: [{student}, {professor} ] if you are unsure about the choice of label use {student}
+ For this single object, classify the following fields using a limited vocabulary:
+-"color": Provide the most accurate color description. **IMPORTANT: You must select exactly ONE color only. Do NOT use color combinations (such as "black and red" or "blue and white"). Do NOT list multiple colors. Choose the single most dominant or representative color from the following list:**
++"color": Provide the most accurate color description. **IMPORTANT: You must select exactly ONE color only. Do NOT use color combinations (such as "black and red" or "blue and white"). Do NOT list multiple colors. Choose the single most dominant or representative color from the following list:*red, black, green, white, yellow, pink, brown*
+ extract the main color from the object if you see more colors in the image.
+ If unclear, use "unknown"
+ "shape": choose ONLY from this list:
+@@ -19,7 +21,10 @@ What to include:
+ 
+ What to SKIP (already in other fields):
+ - General color, material, or shape descriptions
+-- Generic object names or obvious features
++- Generic object names or obvious features 
++- Parts of people such as: clothes, hands, head hair
++- Parts of complex objects such as labels on products
++
+ 
+ Examples:
+ - Book: "cover shows a dog in a garden with text 'Adventure'"
+@@ -33,7 +38,7 @@ If any information is unclear, use:
+ color: "unknown"
+ shape: "unknown"
+ material: "unknown"
+-description: "unknown"
++description: "explain what you see"
+ Output MUST be valid JSON with the following strict structure:
+ {
+ "objects": [

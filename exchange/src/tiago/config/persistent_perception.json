@@ -1,0 +1,964 @@
+[
+    {
+        "label": "bottles",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.428074836730957,
+            "x_max": 3.4563679695129395,
+            "y_min": 0.6814077496528625,
+            "y_max": 0.725182294845581,
+            "z_min": 0.46572569012641907,
+            "z_max": 0.6550941467285156
+        }
+    },
+    {
+        "label": "chair#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.6031190752983093,
+            "x_max": 1.121407151222229,
+            "y_min": 0.8106333017349243,
+            "y_max": 1.376044511795044,
+            "z_min": 0.3213742971420288,
+            "z_max": 0.8149678707122803
+        }
+    },
+    {
+        "label": "chair#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.4924697875976562,
+            "x_max": 3.203585624694824,
+            "y_min": 0.6419309377670288,
+            "y_max": 1.3037962913513184,
+            "z_min": 0.014944269321858883,
+            "z_max": 0.8045055866241455
+        }
+    },
+    {
+        "label": "chair#3",
+        "description": "The object is a blue seat cushion attached to a wooden chair frame with four legs. The cushion has visible stitching and appears slightly worn, suggesting it might be part of an outdoor or casual setting.",
+        "color": "blue",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.6289093494415283,
+            "x_max": 3.206372022628784,
+            "y_min": 2.083005428314209,
+            "y_max": 2.7489736080169678,
+            "z_min": 0.017795361578464508,
+            "z_max": 0.8063596487045288
+        }
+    },
+    {
+        "label": "chair#4",
+        "description": "A red desk chair is positioned in front of a computer monitor. The chair has a simple, modern design with a cushioned seat and backrest.",
+        "color": "red",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.7609477043151855,
+            "x_max": 5.796384811401367,
+            "y_min": 0.6687209606170654,
+            "y_max": 1.399314284324646,
+            "z_min": 0.015293912030756474,
+            "z_max": 1.0986926555633545
+        }
+    },
+    {
+        "label": "chair",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 5.35452938079834,
+            "x_max": 5.786473274230957,
+            "y_min": 1.1848361492156982,
+            "y_max": 1.7204701900482178,
+            "z_min": 0.10749973356723785,
+            "z_max": 1.0982656478881836
+        }
+    },
+    {
+        "label": "monitor",
+        "description": "monitors of white surface, reflecting light with angular edges positioned side by side on a desk.",
+        "color": "white",
+        "material": "metal",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.453050136566162,
+            "x_max": 4.497185230255127,
+            "y_min": 1.445395588874817,
+            "y_max": 2.0513901710510254,
+            "z_min": 0.7993844747543335,
+            "z_max": 1.2065645456314087
+        }
+    },
+    {
+        "label": "mug#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.372149467468262,
+            "x_max": 4.3959174156188965,
+            "y_min": 2.322674036026001,
+            "y_max": 2.390981435775757,
+            "z_min": 0.779751718044281,
+            "z_max": 0.8892275094985962
+        }
+    },
+    {
+        "label": "trash",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -3.655241012573242,
+            "x_max": -2.268690824508667,
+            "y_min": 9.525753021240234,
+            "y_max": 9.761368751525879,
+            "z_min": 0.06463301181793213,
+            "z_max": 1.297358751296997
+        }
+    },
+    {
+        "label": "shelves",
+        "description": "The object consists of multiple shelves with a black framework. The shelves hold several white packets, each with an illustration and yellow accent in the center.",
+        "color": "black",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -3.7823879718780518,
+            "x_max": -3.226375102996826,
+            "y_min": 1.5542703866958618,
+            "y_max": 4.310170650482178,
+            "z_min": 0.09063529968261719,
+            "z_max": 1.4321153163909912
+        }
+    },
+    {
+        "label": "shelves",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -3.828476905822754,
+            "x_max": -3.2535929679870605,
+            "y_min": 1.2846421003341675,
+            "y_max": 4.190661907196045,
+            "z_min": 0.0134502612054348,
+            "z_max": 1.436405897140503
+        }
+    },
+    
+    {
+        "label": "shelf",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -6.469851016998291,
+            "x_max": -6.081773281097412,
+            "y_min": 3.9936161041259766,
+            "y_max": 4.33139705657959,
+            "z_min": 0.007855221629142761,
+            "z_max": 2.4771504402160645
+        }
+    },
+    {
+        "label": "toilet",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.763699054718018,
+            "x_max": -5.300077438354492,
+            "y_min": 9.74589729309082,
+            "y_max": 10.36980152130127,
+            "z_min": 0.014611094258725643,
+            "z_max": 0.7025777101516724
+        }
+    },
+    {
+        "label": "chair",
+        "description": "The object is a black office chair with armrests and wheels, indicating it's used for seating in an educational or administrative setting. The chair features a solid, boxy backrest that appears to be designed for ergonomics.",
+        "color": "black",
+        "material": "metallic",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.6096482872962952,
+            "x_max": 0.9678668975830078,
+            "y_min": 7.414436340332031,
+            "y_max": 8.274264335632324,
+            "z_min": 0.0165229681879282,
+            "z_max": 1.0887796878814697
+        }
+    },
+    {
+        "label": "speaker",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.951946973800659,
+            "x_max": 3.9610769748687744,
+            "y_min": 9.996601104736328,
+            "y_max": 10.221722602844238,
+            "z_min": 0.9460509419441223,
+            "z_max": 1.2680140733718872
+        }
+    },
+    {
+        "label": "laptop",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.3693575859069824,
+            "x_max": 2.386549949645996,
+            "y_min": 8.110128402709961,
+            "y_max": 8.534075736999512,
+            "z_min": 1.0523251295089722,
+            "z_max": 1.3227524757385254
+        }
+    },
+    {
+        "label": "desk",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.797698974609375,
+            "x_max": 2.5076961517333984,
+            "y_min": 8.03094482421875,
+            "y_max": 9.145099639892578,
+            "z_min": 0.01807689294219017,
+            "z_max": 1.0199099779129028
+        }
+    },
+    {
+        "label": "chair",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.6567102670669556,
+            "x_max": 0.7843722105026245,
+            "y_min": 7.692389965057373,
+            "y_max": 8.142595291137695,
+            "z_min": 0.5781788229942322,
+            "z_max": 1.0855076313018799
+        }
+    },
+    {
+        "label": "book",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.10204989463090897,
+            "x_max": 0.14233745634555817,
+            "y_min": 10.278841972351074,
+            "y_max": 10.374241828918457,
+            "z_min": 0.9012895226478577,
+            "z_max": 1.1106191873550415
+        }
+    },
+    {
+        "label": "book",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.10204989463090897,
+            "x_max": 0.14233745634555817,
+            "y_min": 10.278841972351074,
+            "y_max": 10.374241828918457,
+            "z_min": 0.9012895226478577,
+            "z_max": 1.1106191873550415
+        }
+    },
+    {
+        "label": "laptop",
+        "description": "Entire object is a solid, dark blue rectangle with no visible markings or unique features.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.380781650543213,
+            "x_max": 2.3898191452026367,
+            "y_min": 8.266692161560059,
+            "y_max": 8.685341835021973,
+            "z_min": 1.0326426029205322,
+            "z_max": 1.3308640718460083
+        }
+    },
+    {
+        "label": "table",
+        "description": "the object has a rectangular brown surface with gray metal legs. The top is smooth with no distinguishing markings, suggesting it's likely a table or desk.",
+        "color": "brown",
+        "material": "metal",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.6831896305084229,
+            "x_max": 1.7951055765151978,
+            "y_min": 7.672454357147217,
+            "y_max": 9.168289184570312,
+            "z_min": 0.14826497435569763,
+            "z_max": 1.0172629356384277
+        }
+    },
+    {
+        "label": "table",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.6831846237182617,
+            "x_max": 1.7951010465621948,
+            "y_min": 7.672457218170166,
+            "y_max": 9.168288230895996,
+            "z_min": 0.1482664942741394,
+            "z_max": 1.017263412475586
+        }
+    },
+    {
+        "label": "table",
+        "description": "top surface is wooden, supports a rectangular item in black (possibly technology-related), and there are straight gray legs with uniform spacing.",
+        "color": "brown",
+        "material": "plastic",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.6831846237182617,
+            "x_max": 1.7951010465621948,
+            "y_min": 7.672457218170166,
+            "y_max": 9.168288230895996,
+            "z_min": 0.1482664942741394,
+            "z_max": 1.017263412475586
+        }
+    },
+    {
+        "label": "table",
+        "description": "the table has a brown wooden surface with straight silver metal legs. It appears to be an empty desk, possibly used for teaching or studying.",
+        "color": "brown",
+        "material": "wood",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.6831774711608887,
+            "x_max": 1.7950953245162964,
+            "y_min": 7.672460556030273,
+            "y_max": 9.16828727722168,
+            "z_min": 0.14827170968055725,
+            "z_max": 1.0172640085220337
+        }
+    },
+    {
+        "label": "chair",
+        "description": "The object is a black rectangular metal structure with rounded edges and grooves along one side, positioned within what appears to be an educational setting.",
+        "color": "black",
+        "material": "metal",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.6246031522750854,
+            "x_max": 1.0833784341812134,
+            "y_min": 7.927395820617676,
+            "y_max": 8.237504959106445,
+            "z_min": 0.5033222436904907,
+            "z_max": 1.0623499155044556
+        }
+    },
+    {
+        "label": "monitor#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.278111457824707,
+            "x_max": 2.3012945652008057,
+            "y_min": 8.124747276306152,
+            "y_max": 8.558904647827148,
+            "z_min": 1.0405611991882324,
+            "z_max": 1.3264617919921875
+        }
+    },
+    {
+        "label": "monitor#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.884816884994507,
+            "x_max": 3.897310256958008,
+            "y_min": 9.990742683410645,
+            "y_max": 10.224716186523438,
+            "z_min": 0.9428997039794922,
+            "z_max": 1.2678000926971436
+        }
+    },
+    {
+        "label": "bookshelf#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.657580375671387,
+            "x_max": -3.5310935974121094,
+            "y_min": 3.872081756591797,
+            "y_max": 4.408631801605225,
+            "z_min": 0.010246578603982925,
+            "z_max": 2.477308988571167
+        }
+    },
+    {
+        "label": "bookshelf#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.615405559539795,
+            "x_max": -3.5808310508728027,
+            "y_min": 3.871243476867676,
+            "y_max": 4.304561138153076,
+            "z_min": 0.5563888549804688,
+            "z_max": 1.4393526315689087
+        }
+    },
+    
+    {
+        "label": "shelf",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.657578468322754,
+            "x_max": -3.531080484390259,
+            "y_min": 3.87186336517334,
+            "y_max": 4.408627510070801,
+            "z_min": 0.010244383476674557,
+            "z_max": 2.4764773845672607
+        }
+    },
+    {
+        "label": "shelves#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.657578468322754,
+            "x_max": -3.531083822250366,
+            "y_min": 3.8722925186157227,
+            "y_max": 4.408627510070801,
+            "z_min": 0.010244383476674557,
+            "z_max": 2.4764773845672607
+        }
+    },
+    {
+        "label": "shelves#2",
+        "description": "rows of brown wooden containers are neatly arranged on black shelves with a dark brown floor. Each container has a small orange label.",
+        "color": "brown",
+        "material": "wood",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.615408897399902,
+            "x_max": -3.581608533859253,
+            "y_min": 3.8714346885681152,
+            "y_max": 4.308165550231934,
+            "z_min": 0.39447101950645447,
+            "z_max": 1.434557557106018
+        }
+    },
+    {
+        "label": "cabinet",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.657578945159912,
+            "x_max": -3.531080484390259,
+            "y_min": 3.8722925186157227,
+            "y_max": 4.408628940582275,
+            "z_min": 0.008523643016815186,
+            "z_max": 2.4764773845672607
+        }
+    },
+    {
+        "label": "shelf",
+        "description": "The shelves are made of a brown wooden material with rectangular panels and horizontal divisions. They display cylindrical objects with red caps, possibly containing seeds or grains.",
+        "color": "brown",
+        "material": "wood",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.657578468322754,
+            "x_max": -3.531080484390259,
+            "y_min": 3.87186336517334,
+            "y_max": 4.408627510070801,
+            "z_min": 0.010244383476674557,
+            "z_max": 2.4764773845672607
+        }
+    },
+    {
+        "label": "toilet",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.372581481933594,
+            "x_max": -4.953910827636719,
+            "y_min": 9.660882949829102,
+            "y_max": 10.292927742004395,
+            "z_min": 0.01585797592997551,
+            "z_max": 0.7001668810844421
+        }
+    },
+    {
+        "label": "toilet",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.373509407043457,
+            "x_max": -4.953915119171143,
+            "y_min": 9.660866737365723,
+            "y_max": 10.29296588897705,
+            "z_min": 0.01586654782295227,
+            "z_max": 0.7001693844795227
+        }
+    },
+    {
+        "label": "toilet",
+        "description": "The object appears to be a toilet with a cylindrical base and bowl. It has a textured appearance in certain areas, possibly indicating a material like ceramic or plastic.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -5.37257719039917,
+            "x_max": -4.953903675079346,
+            "y_min": 9.660845756530762,
+            "y_max": 10.293001174926758,
+            "z_min": 0.01587865687906742,
+            "z_max": 0.7001636028289795
+        }
+    },
+    {
+        "label": "trash",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -2.940516710281372,
+            "x_max": -1.5449665784835815,
+            "y_min": 9.608997344970703,
+            "y_max": 9.79118537902832,
+            "z_min": 0.05028641223907471,
+            "z_max": 1.2974467277526855
+        }
+    },
+    {
+        "label": "bookcase#1",
+        "description": "This image shows a tall bookcase with a flat surface and straight edges. The object is rectangular in cross-section, likely made of wood or metal, with uniform shading indicating a solid material.",
+        "color": "gray",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -4.588315010070801,
+            "x_max": -3.4123504161834717,
+            "y_min": 8.240132331848145,
+            "y_max": 8.319923400878906,
+            "z_min": 0.006482564844191074,
+            "z_max": 2.5048773288726807
+        }
+    },
+    {
+        "label": "bookcase#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -3.664173126220703,
+            "x_max": -3.4100847244262695,
+            "y_min": 3.9345035552978516,
+            "y_max": 4.292108058929443,
+            "z_min": 0.5776269435882568,
+            "z_max": 1.4373533725738525
+        }
+    },
+    {
+        "label": "shelf cabinet#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -3.660675525665283,
+            "x_max": -3.409883975982666,
+            "y_min": 3.9345035552978516,
+            "y_max": 4.275412082672119,
+            "z_min": 0.5766507983207703,
+            "z_max": 1.437448263168335
+        }
+    },
+    {
+        "label": "shelf cabinet#2",
+        "description": "The object is a large vertical cylinder with smooth surfaces. It appears to be made of a solid material, possibly metal or plastic.",
+        "color": "gray",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": -4.588315010070801,
+            "x_max": -3.4123504161834717,
+            "y_min": 8.240132331848145,
+            "y_max": 8.319923400878906,
+            "z_min": 0.006482564844191074,
+            "z_max": 2.5048773288726807
+        }
+    },
+    {
+        "label": "student",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.4315906763076782,
+            "x_max": 1.7303825616836548,
+            "y_min": 4.48016357421875,
+            "y_max": 5.057579040527344,
+            "z_min": 0.33552485704421997,
+            "z_max": 1.6496564149856567
+        }
+    },
+    {
+        "label": "student",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.4315885305404663,
+            "x_max": 1.7303787469863892,
+            "y_min": 4.480164527893066,
+            "y_max": 5.057579040527344,
+            "z_min": 0.3355255126953125,
+            "z_max": 1.6496561765670776
+        }
+    },
+    {
+        "label": "block#1",
+        "description": "The object has a solid brown color with sharp edges indicating it is a cube-shaped container.",
+        "color": "brown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 0.43160781264305115,
+            "x_max": 0.4753708243370056,
+            "y_min": 4.668165683746338,
+            "y_max": 5.155214786529541,
+            "z_min": 0.1559217870235443,
+            "z_max": 0.5022220611572266
+        }
+    },
+    {
+        "label": "block#2",
+        "description": "A simple brown cube dominates the scene with a smooth texture. The top surface is slightly darker, indicating either a shadow or an unevenness in lighting.",
+        "color": "brown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.329706907272339,
+            "x_max": 2.361907720565796,
+            "y_min": 4.2839436531066895,
+            "y_max": 4.642323017120361,
+            "z_min": 0.05111254006624222,
+            "z_max": 0.47423359751701355
+        }
+    },
+    {
+        "label": "block#3",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.479644775390625,
+            "x_max": 4.516719341278076,
+            "y_min": 4.747219562530518,
+            "y_max": 5.1598286628723145,
+            "z_min": 0.045968856662511826,
+            "z_max": 0.46168652176856995
+        }
+    },
+    {
+        "label": "bottle",
+        "description": "a brown cylindrical bottle with a dark cap features green markings along its body. The label shows some text and a possibly abstract symbol or design.",
+        "color": "brown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.39208722114563,
+            "x_max": 3.436234474182129,
+            "y_min": 0.901761531829834,
+            "y_max": 0.9365494847297668,
+            "z_min": 0.4651653468608856,
+            "z_max": 0.658890962600708
+        }
+    },
+    {
+        "label": "chair#1",
+        "description": "The object is a cylindrical cushion with a solid blue color and fiber texture. It sits against a brown wooden railing, giving the impression of soft seating.",
+        "color": "blue",
+        "material": "fiber",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.4546701908111572,
+            "x_max": 2.9126102924346924,
+            "y_min": 0.838342010974884,
+            "y_max": 1.0867300033569336,
+            "z_min": 0.3210161328315735,
+            "z_max": 0.7985309958457947
+        }
+    },
+    {
+        "label": "table#1",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.142826557159424,
+            "x_max": 3.6961960792541504,
+            "y_min": 0.7421255111694336,
+            "y_max": 1.5013055801391602,
+            "z_min": 0.016741450875997543,
+            "z_max": 0.4625142216682434
+        }
+    },
+    {
+        "label": "table#2",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.2147207260131836,
+            "x_max": 3.763754367828369,
+            "y_min": 2.190808057785034,
+            "y_max": 2.927567481994629,
+            "z_min": 0.014626608230173588,
+            "z_max": 0.4637625217437744
+        }
+    },
+    {
+        "label": "chair#2",
+        "description": "The object features a red seat with black leg supports and wheels, typical of a task chair commonly found in classroom or office settings. The chair has an adjustable lever mechanism to control the seat angle and height.",
+        "color": "red",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.992109298706055,
+            "x_max": 5.8246750831604,
+            "y_min": 1.0329856872558594,
+            "y_max": 1.866310715675354,
+            "z_min": 0.013574383221566677,
+            "z_max": 1.0968751907348633
+        }
+    },
+    {
+        "label": "bottle",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 3.39208722114563,
+            "x_max": 3.436234474182129,
+            "y_min": 0.901761531829834,
+            "y_max": 0.9365494847297668,
+            "z_min": 0.4651653468608856,
+            "z_max": 0.658890962600708
+        }
+    },
+    {
+        "label": "table#3",
+        "description": "The table is a wooden surface with visible grain patterns and multiple legs made of black metal, giving it a sturdy structure. On top of the table are several items including a red cylinder-shaped object.",
+        "color": "brown",
+        "material": "wood",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.285219192504883,
+            "x_max": 6.510795593261719,
+            "y_min": 0.4702266454696655,
+            "y_max": 2.5827345848083496,
+            "z_min": 0.014818430878221989,
+            "z_max": 0.804447591304779
+        }
+    },
+    {
+        "label": "chair#3",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 2.5280418395996094,
+            "x_max": 3.0086493492126465,
+            "y_min": 2.287242889404297,
+            "y_max": 2.514843225479126,
+            "z_min": 0.015447012148797512,
+            "z_max": 0.7997751235961914
+        }
+    },
+    {
+        "label": "table#4",
+        "description": "This object displays an irregular shape with a combination of light brown and darker brown sections, resembling a natural formation possibly related to geology or rock formations. The texture appears rough and uneven.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 1.776775598526001,
+            "x_max": 1.904083251953125,
+            "y_min": 2.2864625453948975,
+            "y_max": 3.038189172744751,
+            "z_min": 0.01280707586556673,
+            "z_max": 0.46326035261154175
+        }
+    },
+    {
+        "label": "desk",
+        "description": "unknown",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "",
+        "bbox": {
+            "x_min": 4.098545074462891,
+            "x_max": 5.293656826019287,
+            "y_min": 0.496753066778183,
+            "y_max": 1.8591197729110718,
+            "z_min": 0.11054567992687225,
+            "z_max": 0.7754788994789124
+        }
+    },
+    {
+        "label": "laboratory",
+        "description": "Static semantic region representing the laboratory. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -1.434551955038061,
+            "x_max": 6.6056048073346165,
+            "y_min": 6.440389462214501,
+            "y_max": 10.913831452959426,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    },
+    {
+        "label": "storage",
+        "description": "Static semantic region representing the storage. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -1.4566404588832012,
+            "x_max": 6.564188862624979,
+            "y_min": 4.040491110617525,
+            "y_max": 6.414022043715095,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    },
+    {
+        "label": "classroom",
+        "description": "Static semantic region representing the classroom. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -1.5137024271498127,
+            "x_max": 6.543020713106719,
+            "y_min": -2.1592462976746623,
+            "y_max": 4.114119456767992,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    },
+    {
+        "label": "bathroom",
+        "description": "Static semantic region representing the bathroom. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -7.9686285160478345,
+            "x_max": -3.64396106927747,
+            "y_min": 8.234653779767646,
+            "y_max": 10.974114661370121,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    },
+    {
+        "label": "corridor",
+        "description": "Static semantic region representing the main southern and eastern section of the corridor. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -7.921682267985663,
+            "x_max": -1.499638826662491,
+            "y_min": -1.8948897152279307,
+            "y_max": 8.192943908045992,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    },
+    {
+        "label": "corridor",
+        "description": "Static semantic region representing the western corridor connector above the bathroom. Its bounding box is expressed in the ROS map frame.",
+        "color": "unknown",
+        "material": "unknown",
+        "shape": "room_region",
+        "bbox": {
+            "x_min": -3.5395524255199207,
+            "x_max": -1.4739609409425156,
+            "y_min": 8.134685479154435,
+            "y_max": 10.943342541154287,
+            "z_min": 0.0,
+            "z_max": 2.5
+        }
+    }
+]
