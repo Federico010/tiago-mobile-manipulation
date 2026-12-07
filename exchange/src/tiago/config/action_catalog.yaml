@@ -1,0 +1,694 @@
+actions:
+  none:
+    description: No physical or spoken action is needed.
+
+    args: {}
+
+    execution:
+      transport: immediate
+      success_detail: No action requested.
+
+  speak:
+    description: Speak an exact approved message through TIAGo's TTS node.
+
+    args:
+      text:
+        type: string
+        required: true
+        non_empty: true
+
+    execution:
+      transport: topic
+
+      request:
+        topic: /audio_reply
+        message_type: std_msgs.msg.String
+
+        fields:
+          data:
+            arg: text
+
+      completion:
+        mode: topic
+        topic: /speech_done
+        message_type: std_msgs.msg.Bool
+        
+        success:
+          path: data
+          equals: true
+        success_detail: Speech request sent to TIAGo TTS.
+
+  navigate:
+    description: Move TIAGo to one explicit and validated pose in the map frame.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args:
+      frame_id:
+        type: string
+        required: false
+        default: map
+        choices:
+          - map
+
+      x:
+        type: number
+        required: true
+
+      y:
+        type: number
+        required: true
+
+      theta:
+        type: number
+        required: true
+
+    execution:
+      transport: topic
+
+      request:
+        topic: /hrai/navigation/goal
+        message_type: geometry_msgs.msg.PoseStamped
+
+        fields:
+          header.stamp:
+            source: now
+
+          header.frame_id:
+            arg: frame_id
+
+          pose.position.x:
+            arg: x
+
+          pose.position.y:
+            arg: y
+
+          pose.position.z:
+            value: 0.0
+
+          pose.orientation.x:
+            value: 0.0
+
+          pose.orientation.y:
+            value: 0.0
+
+          pose.orientation.z:
+            arg: theta
+            transform: yaw_to_quaternion_z
+
+          pose.orientation.w:
+            arg: theta
+            transform: yaw_to_quaternion_w
+
+      completion:
+        mode: topic
+        topic: /hrai/navigation/result
+        message_type: std_msgs.msg.Bool
+
+        success:
+          path: data
+          equals: true
+
+        success_detail: Navigation action completed.
+        failure_detail: Navigation action failed.
+
+  approach_person:
+    description: >
+      Move TIAGo to a precomputed safe approach pose near a known person,
+      keeping a safe standoff and facing that person.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args:
+      person_id:
+        type: string
+        required: true
+        non_empty: true
+
+      frame_id:
+        type: string
+        required: false
+        default: map
+        choices:
+          - map
+
+      x:
+        type: number
+        required: true
+
+      y:
+        type: number
+        required: true
+
+      theta:
+        type: number
+        required: true
+
+    execution:
+      transport: topic
+
+      request:
+        topic: /hrai/navigation/goal
+        message_type: geometry_msgs.msg.PoseStamped
+
+        fields:
+          header.stamp:
+            source: now
+
+          header.frame_id:
+            arg: frame_id
+
+          pose.position.x:
+            arg: x
+
+          pose.position.y:
+            arg: y
+
+          pose.position.z:
+            value: 0.0
+
+          pose.orientation.x:
+            value: 0.0
+
+          pose.orientation.y:
+            value: 0.0
+
+          pose.orientation.z:
+            arg: theta
+            transform: yaw_to_quaternion_z
+
+          pose.orientation.w:
+            arg: theta
+            transform: yaw_to_quaternion_w
+
+      completion:
+        mode: topic
+        topic: /hrai/navigation/result
+        message_type: std_msgs.msg.Bool
+
+        success:
+          path: data
+          equals: true
+
+        success_detail: Person approach completed.
+        failure_detail: Person approach failed.
+
+  wave:
+    description: Wave with the arm using the preconfigured PlayMotion2 motion.
+
+    authorization:
+      requires_accepted_request: False
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: wave
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Wave motion completed.
+        failure_detail: Wave motion failed.
+
+  rest:
+    description: Move TIAGo's arm and torso to the predefined rest position.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: home
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Rest position reached.
+        failure_detail: Failed to reach the rest position.
+
+  grasp:
+    description: >
+      Execute a grasp using the exact object geometry contained
+      in the VLM action plan.
+
+    enabled: true
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args:
+      label:
+        type: string
+        required: true
+        non_empty: true
+
+      frame_id:
+        type: string
+        required: false
+        default: map
+        choices:
+          - map
+
+      x:
+        type: number
+        required: true
+
+      y:
+        type: number
+        required: true
+
+      z:
+        type: number
+        required: true
+
+      x_min:
+        type: number
+        required: true
+
+      x_max:
+        type: number
+        required: true
+
+      y_min:
+        type: number
+        required: true
+
+      y_max:
+        type: number
+        required: true
+
+      z_min:
+        type: number
+        required: true
+
+      z_max:
+        type: number
+        required: true
+
+    execution:
+      transport: topic
+
+      request:
+        topic: /hrai/grasp_object/goal
+        message_type: tiago.msg.GraspTarget
+
+        fields:
+          label:
+            arg: label
+
+          frame_id:
+            arg: frame_id
+
+          x:
+            arg: x
+
+          y:
+            arg: y
+
+          z:
+            arg: z
+
+          x_min:
+            arg: x_min
+
+          x_max:
+            arg: x_max
+
+          y_min:
+            arg: y_min
+
+          y_max:
+            arg: y_max
+
+          z_min:
+            arg: z_min
+
+          z_max:
+            arg: z_max
+
+      completion:
+        mode: topic
+        topic: /hrai/grasp_object/result
+        message_type: std_msgs.msg.Bool
+
+        success:
+          path: data
+          equals: true
+
+        success_detail: Grasp action completed.
+        failure_detail: Grasp action failed.
+
+  head_down:
+    enabled: true
+    description: Lower TIAGo head using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: head_down
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Head down motion completed.
+        failure_detail: Head down motion failed.
+
+  head_front:
+    enabled: true
+    description: Move TIAGo head to front using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: head_front
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Head front motion completed.
+        failure_detail: Head front motion failed.
+
+  open_gripper:
+    enabled: true
+    description: Open TIAGo gripper using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: open
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Gripper opened.
+        failure_detail: Gripper open motion failed.
+
+  close_gripper:
+    enabled: true
+    description: Close TIAGo gripper using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: close
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Gripper closed.
+        failure_detail: Gripper close motion failed.
+
+  offer:
+    enabled: true
+    description: Execute TIAGo offer motion using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: offer
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Offer motion completed.
+        failure_detail: Offer motion failed.
+
+  point:
+    enabled: true
+    description: Execute TIAGo point motion using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: point
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Point motion completed.
+        failure_detail: Point motion failed.
+
+  head_nod:
+    enabled: true
+    description: Execute TIAGo head nod motion using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: head_nod
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Head nod motion completed.
+        failure_detail: Head nod motion failed.
+
+  head_shake:
+    enabled: true
+    description: Execute TIAGo head shake motion using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args: {}
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: head_shake
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Head shake motion completed.
+        failure_detail: Head shake motion failed.
+
+  release:
+    enabled: true
+    description: Release an object by opening TIAGo gripper using PlayMotion2.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args:
+      location_name:
+        type: string
+        required: false
+        default: current_position
+
+    execution:
+      transport: action
+      action_name: /play_motion2
+      action_type: play_motion2_msgs.action.PlayMotion2
+
+      goal_fields:
+        motion_name:
+          value: open
+
+        skip_planning:
+          value: true
+
+      result:
+        success:
+          path: success
+          equals: true
+
+        message_path: error
+        success_detail: Object released.
+        failure_detail: Release motion failed.
+
+  observe_scene:
+    description: Capture one current camera observation and ask the VLM to update the plan.
+
+    authorization:
+      requires_accepted_request: False
+
+    args:
+      request_json:
+        type: string
+        required: true
+        non_empty: true
+
+    execution:
+      transport: internal
+      handler: observation_refinement
+      mode: scene
+
+      success_detail: Observation completed and new plan queued.
+      failure_detail: Observation failed.
+
+  observe_rotate:
+    description: Capture a wider visual observation and ask the VLM to update the plan.
+
+    authorization:
+      requires_role: PROFESSOR
+      requires_accepted_request: true
+
+    args:
+      request_json:
+        type: string
+        required: true
+        non_empty: true
+
+    execution:
+      transport: internal
+      handler: observation_refinement
+      mode: rotate
+
+      success_detail: Rotating observation completed and new plan queued.
+      failure_detail: Rotating observation failed.

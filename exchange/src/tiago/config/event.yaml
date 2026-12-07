@@ -1,0 +1,52 @@
+event:
+  defaults:
+    enabled: true
+
+    # When the simulated event starts after event node startup.
+    start_delay_s: 3.0
+
+    # Total time window used to inject the transcript.
+    injection_time_s: 5.0
+
+    # Number of times the transcript is injected inside injection_time_s.
+    repeat_count: 1
+
+    # Delay after the plan is stopped, so controller can listen again.
+    post_stop_delay_s: 6.0
+
+    # How many times the stop command is sent for robustness.
+    stop_repeat_count: 3
+
+    stop_topic: /hrai/executor/stop
+    executor_status_topic: /hrai/executor/status
+    transcription_topic: /transcription
+
+    play_audio: true
+    audio_reply_topic: /audio_reply
+
+  fire:
+    transcript: "Hey Tiago, we need help, there's a fire in the lab."
+
+  person_fallen:
+    transcript: "Hey Tiago, we need help, a person has fallen in the classroom."
+
+  chemical_spill:
+    transcript: "Hey Tiago, warning, there is a chemical spill in the lab."
+
+  gas_leak:
+    transcript: "Hey Tiago, emergency, there may be a gas leak in the lab."
+
+  smoke_detected:
+    transcript: "Hey Tiago, warning, there is smoke in the lab."
+
+  injured_student:
+    transcript: "Hey Tiago, emergency, someone is injured in the classroom and needs help."
+
+  student_with_chemical_substances:
+    transcript: "Hey Tiago, warning, a student is handling chemical substances in the lab."
+
+  unauthorized_person:
+    transcript: "Hey Tiago, warning, there is an unauthorized person in the lab."
+
+  evacuation_order:
+    transcript: "Hey Tiago, emergency, everyone must evacuate the storage immediately."

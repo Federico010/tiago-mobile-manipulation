@@ -1,0 +1,14 @@
+action_router:
+  use_sim_time: true
+
+  # Package resource: resolved inside share/tiago/config.
+  catalog_path: action_catalog.yaml
+
+  # Must match vlm_call.yaml exactly.
+  plan_topic: /vllm_response
+
+  poll_period_s: 0.25
+  execute_existing_plan_on_start: false
+
+
+  status_topic: /hrai/executor/status
