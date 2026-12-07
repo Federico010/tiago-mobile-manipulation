@@ -1,0 +1,21 @@
+vlm_call_node:
+  use_sim_time: true
+
+  # Package resources: relative paths are resolved inside share/tiago/config.
+  package_name: tiago
+  catalog_path: action_catalog.yaml
+  prompt_path: vlm_prompt.txt
+
+  # Runtime files: shared with action_router.yaml.
+  plan_path: ~/.ros/tiago/action_plan.json
+  perception_path: ~/exchange/exchange/output/persistent_perception.json
+
+  # ROS topics for VLM request/response.
+  request_topic: /vlm_request
+  response_topic: /vlm_response
+
+  # Planner configuration.
+  map_frame: map
+  model: qwen2.5vl:7b
+  ollama_base_url: http://localhost:11434/v1
+  max_tokens: 1024

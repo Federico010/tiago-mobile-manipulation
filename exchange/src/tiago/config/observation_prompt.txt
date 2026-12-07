@@ -1,0 +1,12 @@
+# OBSERVATION REFINEMENT CALL
+
+This is not a new user command.
+A previous plan requested observe_scene or observe_rotate because the target was uncertain.
+
+Use the current camera image, <observation_request>, and <semantic_graph> to resolve the uncertainty.
+
+Return a complete valid action plan.
+Do not return another observe_scene or observe_rotate unless the scene is still genuinely impossible to interpret.
+If the target is still uncertain, ask for clarification using speak.
+Do not invent map coordinates from the image.
+Return JSON only.
