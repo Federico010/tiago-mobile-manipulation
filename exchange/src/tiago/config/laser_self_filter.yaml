@@ -1,0 +1,12 @@
+tiago_base_scan_filter:
+  ros__parameters:
+    use_sim_time: true
+
+    input_topic: "/scan_raw"
+    output_topic: "/scan_filtered"
+    base_frame: "base_footprint"
+
+    min_x: -0.45
+    max_x: 0.38
+    min_y: -0.32
+    max_y: 0.32
