@@ -1,0 +1,224 @@
+grasp_object:
+  ros__parameters:
+
+    # ---------- Execution ----------
+    execute: true
+    pregrasp_only: false
+    preflight_only: false
+    # Candidate selection is automatic: all candidates are preflight-planned and ranked.
+
+    return_home_after_grasp: false
+    play_motion_action: "/play_motion2"
+    home_motion_name: "home"
+    home_skip_planning: true
+
+    # ---------- TF ----------
+    tf_buffer_cache_time_sec: 20.0
+
+    # ---------- LOST-3DSG target source ----------
+    target_json_timeout_sec: 5.0
+    target_json_poll_period_sec: 0.20
+
+    lost_input_frame: "base_footprint"
+
+    lost_center_source: "bbox_center"
+
+    lost_default_yaw_rad: 0.0
+
+    target_tf_lookup_timeout_sec: 0.50
+
+    # ---------- Target selection ----------
+    target_label: "bottle"
+    target_id: ""
+    target_index: 0
+
+    # Frame in cui fai validazione workspace e grasp planning.
+    target_output_frame: "base_footprint"
+
+    # ---------- Target semantics ----------
+    target_purpose_override: "pour"
+    default_target_purpose: "pick"
+
+    # ---------- Target validation / workspace ----------
+    target_min_dimension_m: 0.015
+    target_max_dimension_m: 0.55
+    workspace_min_forward_m: 0.25
+    workspace_max_forward_m: 1.10
+    workspace_max_lateral_m: 0.60
+    workspace_min_z_m: 0.20
+    workspace_max_z_m: 1.40
+
+    # ---------- MoveIt ----------
+    planning_group: "arm_torso"
+    end_effector_link: "gripper_grasping_frame"
+    move_action: "/move_action"
+    cartesian_service: "/compute_cartesian_path"
+    execute_trajectory_action: "/execute_trajectory"
+
+    planning_time_sec: 5.0
+    planning_attempts: 1
+    velocity_scaling: 0.48
+    acceleration_scaling: 0.38
+    position_tolerance_m: 0.004
+    orientation_tolerance_rad: 0.02
+    cartesian_max_step_m: 0.008
+    cartesian_min_fraction: 0.98
+    cartesian_jump_threshold: 1.8
+
+    action_server_timeout_sec: 8.0
+    cartesian_service_timeout_sec: 5.0
+
+    # ---------- Geometric approach ----------
+    side_pregrasp_distance_m: 0.16
+    guard_backoff_m: 0.12
+    top_pregrasp_distance_m: 0.16
+    top_grasp_offset_m: 0.018
+    side_grasp_height_ratio: 0.50
+    grasp_offset_along_approach_m: 0.0
+    lift_distance_m: 0.06
+
+    # ---------- Policy thresholds ----------
+    tall_object_ratio: 1.30
+    thin_object_ratio: 0.35
+    asymmetric_box_ratio_threshold: 0.25
+
+    # ---------- Candidate scores ----------
+    score_thin_side_base: 1.15
+    score_thin_top_base: 0.10
+
+    score_upright_side_base: 1.00
+    score_upright_top_base: 0.65
+
+    score_generic_side_base: 0.70
+    score_generic_top_base: 1.00
+
+    score_side_direction_step: 0.01
+    score_top_direction_step: 0.01
+    robot_side_score_weight: 0.20
+
+    score_thin_short_side_bonus: 0.60
+    score_thin_other_side_penalty: -0.10
+
+    # ---------- Gripper geometry ----------
+    gripper_max_finger_position_m: 0.045
+    gripper_min_finger_position_m: 0.004
+    gripper_open_clearance_m: 0.006
+
+    open_gripper_at_max_before_approach: true
+
+    # Local gripper axes before optional TF calibration.
+    gripper_default_approach_axis: [1.0, 0.0, 0.0]
+    gripper_default_closing_axis: [0.0, 1.0, 0.0]
+
+    # ---------- Gripper command and sensing ----------
+    gripper_close_position_m: 0.002
+    gripper_motion_duration_sec: 1.50
+    gripper_action: "/gripper_controller/follow_joint_trajectory"
+
+    dynamic_joint_states_topic: "/dynamic_joint_states"
+    gripper_state_topic: "/gripper_controller/controller_state"
+    dynamic_joint_state_qos_depth: 30
+
+    left_finger_joint: "gripper_left_finger_joint"
+    right_finger_joint: "gripper_right_finger_joint"
+
+    finger_samples: 8
+    min_finger_samples: 4
+    finger_state_poll_period_sec: 0.10
+    sensor_timeout_sec: 3.0
+    finger_position_margin_m: 0.001
+
+    # ---------- Gripper TF calibration ----------
+    auto_calibrate_gripper_axes: false
+    calibration_required_for_execution: false
+
+    gripper_link_frame: "gripper_link"
+    left_finger_frame: "gripper_left_finger_link"
+    right_finger_frame: "gripper_right_finger_link"
+
+    calibration_min_finger_separation_m: 0.005
+    calibration_min_closing_axis_norm: 0.000001
+    calibration_tf_lookup_timeout_sec: 1.0
+    calibration_settle_after_open_sec: 0.40
+
+    closing_axis_reference: [0.0, 1.0, 0.0]
+
+    # ---------- Planning scene ----------
+    planning_scene_topic: "/planning_scene"
+    planning_scene_qos_depth: 10
+
+    apply_planning_scene_service: "/apply_planning_scene"
+    apply_planning_scene_timeout_sec: 1.0
+    planning_scene_sync_sec: 0.40
+
+    add_support_surface: true
+    support_surface_id: "grasp_support_surface"
+    support_surface_half_extent_m: 0.70
+    support_surface_thickness_m: 0.08
+    support_surface_gap_m: 0.006
+
+    target_collision_id: "grasp_target_object"
+    target_collision_padding_m: 0.020
+    remove_target_collision_before_approach: true
+target_refiner:
+  ros__parameters:
+
+    # ---------- Input / output ----------
+    target_label: "bottle"
+    target_id: ""
+    output_json_path: "/tmp/tiago_refined_target.json"
+
+    # ---------- ROS ----------
+    navigation_result_topic: "/hrai/navigation/result"
+    pointcloud_topic: "/head_front_camera/depth/points"
+    head_action: "/head_controller/follow_joint_trajectory"
+    base_frame: "base_footprint"
+
+    # ---------- Head motion ----------
+    head_pan_rad: 0.0
+    head_pitch_rad: -0.55
+    head_motion_sec: 1.0
+    head_settle_sec: 1.0
+    restore_head_after_refinement: true
+    head_action_timeout_sec: 5.0
+
+    # ---------- Lightweight cloud refinement ----------
+    roi_xy_radius_m: 0.30
+
+    # Used only while the planner bbox is already plausible.
+    bottom_clearance_m: 0.018
+    upper_margin_m: 0.10
+
+    point_stride: 4
+    voxel_size_m: 0.012
+
+    min_roi_points: 40
+    min_component_points: 30
+    min_component_voxels: 4
+
+    max_component_extent_m: 0.25
+    max_correction_m: 0.30
+
+    # Fallback used only when the planner bbox is physically implausible.
+    # The graph is not modified: its XY center remains a rough search prior.
+    fallback_xy_radius_m: 0.45
+    fallback_max_correction_m: 0.50
+    fallback_z_min_m: 0.20
+    fallback_z_max_m: 1.10
+    implausible_prior_center_z_m: 0.20
+    implausible_prior_xy_extent_m: 0.30
+
+    # Support-plane removal and local object-shape filtering.
+    support_z_min_m: 0.25
+    support_z_max_m: 0.85
+    support_histogram_bin_m: 0.015
+    support_clearance_m: 0.018
+    min_object_height_m: 0.05
+    max_object_height_m: 0.45
+    min_object_xy_extent_m: 0.010
+    bbox_padding_m: 0.006
+
+    # Mediana di 3 cloud, leggero ma più stabile di una cloud sola.
+    refinement_samples: 3
+    refinement_timeout_sec: 8.0
+    tf_timeout_sec: 0.30
