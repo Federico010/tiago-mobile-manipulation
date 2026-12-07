@@ -1,0 +1,44 @@
+# Tiago topics
+play_motion_action: "/play_motion2"
+move_action: "/move_action"
+cartesian_service: "/compute_cartesian_path"
+execute_trajectory_action: "/execute_trajectory"
+head_action: "/head_controller/follow_joint_trajectory"
+base_cmd: "/mobile_base_controller/cmd_vel_unstamped"
+
+# Arm topics
+gripper_action: "/gripper_controller/follow_joint_trajectory"
+planning_scene_topic: "/planning_scene"
+apply_planning_scene_service: "/apply_planning_scene"
+gripper_state_topic: "/gripper_controller/state"
+
+# Navigation topics
+navigation_goal_topic: "/hrai/navigation/goal"
+navigation_result_topic: "/hrai/navigation/result"
+stop_topic: "/hrai/executor/stop"
+executor_status_topic: "/hrai/executor/status"
+
+# Camera and sensor topics
+depth: "/head_front_camera/depth/image_raw"
+depth_clean: "/head_front_camera/depth/image_clean"
+points: "/head_front_camera/depth/points"
+image: "/head_front_camera/rgb/image_raw"
+base_odom: "/mobile_base_controller/odom"
+scan: "/scan_raw"
+scan_filtered: "/scan_filtered"
+
+# Audio and speech topics
+transcription: "/transcription"
+recording: "/recording"
+audio_reply_topic: "/audio_reply"
+audio: "/audio"
+speech_done: "/speech_done"
+voice_active: "/voice_active"
+audio_stamped: "/audio_stamped"
+
+# VLLM and database topics
+vllm: "/vllm_response"
+db_response: "/db/response"
+sys_request: "/sys_request"
+c_query: "/controller/query"
+dsql_query: "/dsql/query"
