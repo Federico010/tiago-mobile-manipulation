@@ -1,0 +1,16 @@
+nav2_goal_bridge:
+  use_sim_time: true
+
+  map_frame: map
+
+  goal_topic: /hrai/navigation/goal
+  active_goal_topic: /hrai/navigation/active_goal
+  result_topic: /hrai/navigation/result
+  status_topic: /hrai/navigation/status
+  stop_topic: /hrai/executor/stop
+
+  nav2_action_name: /navigate_to_pose
+
+  exit_after_result: false
+  wait_for_nav2_active: true
+  nav2_lifecycle_service: /bt_navigator/get_state
